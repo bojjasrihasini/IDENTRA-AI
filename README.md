@@ -3,6 +3,12 @@
 
 IDENTRA AI is an AI-powered identity verification platform designed to support secure and consent-based identity verification across colleges, offices, hospitals, and security environments.
 
+## Deployment
+
+IDENTRA AI is deployed on **Render**.
+
+- **Live Deployment URL:** https://identra-ai-20qz.onrender.com
+
 ## Key Features
 
 - Face Detection
@@ -46,14 +52,17 @@ IDENTRA AI is an AI-powered identity verification platform designed to support s
 
 ## Important Notice
 
-This project is under development. External identity providers and institutional database integrations require authorized API credentials and configuration. Demo results are not equivalent to validated real-world AI performance.
+This project is under development. Some dashboard analytics and metrics use demo data, and real-world AI performance is not yet validated. External identity providers and institutional database integrations require authorized API credentials and configuration. Demo results are not equivalent to validated real-world AI performance.
+
+## Completed
+
+- Cloud deployment (Render)
 
 ## Future Enhancements
 
 - Persistent database integration
 - Validated AI model deployment
 - Authorized institutional API integrations
-- Cloud deployment
 - Advanced security testing
 
 ## Developer
