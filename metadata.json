@@ -1,0 +1,6 @@
+{
+  "name": "IDENTRA AI",
+  "description": "Universal masked face detection, mask compliance analysis, and consent-based biometric verification platform.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
