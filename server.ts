@@ -2,7 +2,6 @@ import express, { Request, Response, NextFunction } from 'express';
 import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
-import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, Type } from '@google/genai';
 import {
   decryptBiometricTemplate,
@@ -39,7 +38,8 @@ import {
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
+app.set('trust proxy', 1);
+const PORT = Number(process.env.PORT) || 3000;
 
 app.use(express.json({ limit: '16mb' }));
 app.use('/api', apiRateLimiter);
@@ -1661,8 +1661,14 @@ app.post('/api/adaptive/evaluate', (req, res) => {
   res.json(result);
 });
 
+// Ensure unmatched /api/* requests return JSON 404 rather than SPA HTML
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
+
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -1670,9 +1676,19 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distPath));
+    const indexHtmlPath = path.join(distPath, 'index.html');
+    if (!fs.existsSync(indexHtmlPath)) {
+      console.warn(
+        `Warning: Production frontend build not found at ${indexHtmlPath}. Run "npm run build" before starting in production.`
+      );
+    }
+    app.use(express.static(distPath, { index: 'index.html' }));
     app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+      if (!fs.existsSync(indexHtmlPath)) {
+        res.status(503).send('Production frontend build not found. Run "npm run build" first.');
+        return;
+      }
+      res.sendFile(indexHtmlPath);
     });
   }
 
